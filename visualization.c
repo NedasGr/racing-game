@@ -70,3 +70,59 @@ void chooseCar() {
     printf("2. Car B\n");
     printf("============================================\n");
 }
+void displayTrack(int track[], int trackLength, int carPositions[]) {
+    int i, j;
+
+    printf("\n===========================================\n");
+    printf("                  RACE TRACK                \n");
+    printf("===========================================\n");
+
+    printf("PLAYER TEAM\n");
+
+    for (j = 0; j < 2; j++) {
+        printf("Car %c:  ", 'A' + j);
+
+        for (i = 0; i < trackLength; i++) {
+            if (carPositions[j] == i) {
+                printf("[ %c ]", 'A' + j);
+            }
+            else if (track[i] == 1) {
+                printf("[+1 ]");
+            }
+            else if (track[i] == 3) {
+                printf("[+3 ]");
+            }
+            else if (track[i] == 5) {
+                printf("[+5 ]");
+            }
+            else if (track[i] == -1) {
+                printf("[-1 ]");
+            }
+            else if (track[i] == -3) {
+                printf("[-3 ]");
+            }
+            else if (track[i] == -5) {
+                printf("[-5 ]");
+            }
+            else {
+                printf("[   ]");
+            }
+        }
+
+        printf("\n");
+    }
+
+    printf("\n============================================\n");
+}
+void displayTurn(int team) {
+    printf("\n===========================================\n");
+
+    if (team == 1) {
+        printf("              PLAYER'S TURN                 \n");
+    }
+    else {
+        printf("             COMPUTER'S TURN                \n");
+    }
+
+    printf("===========================================\n");
+}
