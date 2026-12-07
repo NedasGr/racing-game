@@ -3,189 +3,163 @@
 #include <time.h>
 #include "visualization.h"
 
-#define MIN_TRACK 10   /* maziausias trasos ilgis */
-#define MAX_TRACK 55   /* didziausias trasos ilgis */
-#define CARS 2         /* kiek masinu turi kiekviena puse */
 
-/* ---------- Pagalbines funkcijos ---------- */
+//kauliukas
+int metiKauliuka() {
+    int ejimai[6] = {1, 3, 5, -1, -3, -5};
 
-/* Paprasius skaiciu nuo min iki max ima is zaidejo (kartoja, kol ivestas geras) */
-int getNumber(int min, int max) {
-    int number, result;
-
-    while (1) {
-        printf("Your choice (%d-%d): ", min, max);
-        result = scanf("%d", &number);
-
-        if (result == EOF) {
-            exit(0);   /* ivedimas baigesi - uzdarom programa */
-        }
-        if (result == 1 && number >= min && number <= max) {
-            return number;
-        }
-
-        /* neteisinga ivestis - isvalom ir bandom is naujo */
-        while (getchar() != '\n');
-        printf("Wrong input, try again.\n");
-    }
+    return ejimai[rand() % 6];
 }
 
-/* Kauliukas: grazina skaiciu nuo -5 iki +5 (be nulio) */
-int rollDice() {
-    int dice = rand() % 10 - 5;   /* gauna -5 ... 4 */
-
-    if (dice >= 0) {
-        dice++;                   /* 0..4 tampa 1..5 */
-    }
-    return dice;
+//atsitiktinai parenkamas trasos ilgis 10-55
+int nustatytiTrasosIlgi() {
+    return 10 + rand() % 46;
 }
 
-/* ---------- Trasa ---------- */
-
-/* Sugeneruoja trasa: 0 = tuscias langelis, kitaip +1, +3, +5, -1, -3 arba -5 */
-void createTrack(int track[], int length) {
-    int specialTiles[6] = {1, 3, 5, -1, -3, -5};
+//sukuria trasos tuscius langelius ir special(ypatingus)
+void sukurtiTrasa(int trasa[], int ilgis) {
+    int ejimai[6] = {1, 3, 5, -1, -3, -5};
     int i;
 
-    for (i = 0; i < length; i++) {
-        track[i] = 0;
+    //1. visi langeliai tusti
+    for (i = 0; i < ilgis; i++) {
+        trasa[i] = 0;
     }
 
-    /* pirmas (startas) ir paskutinis (finisas) langeliai lieka tusti */
-    for (i = 1; i < length - 1; i++) {
-        if (rand() % 4 == 0) {   /* apie kas ketvirtas langelis ypatingas */
-            track[i] = specialTiles[rand() % 6];
+    //2. kas penktas(20% sansas, kad bus spec.) langelis yra specialus neskaitant finiso ir starto langelio
+    for (i = 1; i < ilgis - 1; i++) {
+        if (rand() % 5 == 0) {
+            trasa[i] = ejimai[rand() % 6];
         }
     }
 }
 
-/* ---------- Masinu judejimas ---------- */
+//grazina nauja masinos vieta: pajuda per kauliuka ir per ypatinga langeli(jeigu ant jo sustojo)
+int pajudintiMasina(int trasa[], int ilgis, int vieta, int kauliukas) {
+    int finisas = ilgis - 1;
 
-/* Grazina nauja masinos pozicija po kauliuko metimo ir ypatingo langelio efekto */
-int moveCar(int track[], int length, int position, int dice) {
-    int finish = length - 1;
-    int newPosition = position + dice;
-
-    if (newPosition < 0) {
-        newPosition = 0;               /* atgal uz starto neisim */
+    vieta = vieta + kauliukas;
+    if (vieta < 0) {
+        vieta = 0;
     }
-    if (newPosition >= finish) {
-        return finish;                 /* pasiekta finisa */
+    if (vieta >= finisas) {
+        return finisas;
     }
 
-    newPosition = newPosition + track[newPosition];   /* ypatingo langelio efektas */
-
-    if (newPosition < 0) {
-        newPosition = 0;
+    vieta = vieta + trasa[vieta];   //ypatingo langelio ejimas
+    if (vieta < 0) {
+        vieta = 0;
     }
-    if (newPosition > finish) {
-        newPosition = finish;
+    if (vieta > finisas) {
+        vieta = finisas;
     }
-    return newPosition;
+    return vieta;
 }
 
-/* Kompiuteris pasirenka, kuria masina judeti. Grazina 0 arba 1.
-   difficulty: 1 = lengva (atsitiktinai), 2 = vidutine (puse atveju protingai), 3 = sunki (visada protingai) */
-int chooseComputerCar(int track[], int length, int cars[], int dice, int difficulty) {
-    int randomCar = rand() % CARS;
-    int bestCar;
+//kompiuteris parenka masina (0 arba 1)
+// sunkumas: 1 = lengva (atsitiktinai), 2 = vidutine (puse karte gerai), 3 = sunki (visada gerai)
+int kompiuterioMasina(int trasa[], int ilgis, int masinos[], int kauliukas, int sunkumas) {
+    int renkasiAtsitiktinai = 0;   // 1 = renkasi atsitiktinai, 0 = renkasi protingai
+    int pirma, antra;
 
-    /* "protingas" pasirinkimas - ta masina, kuri po ejimo bus toliausiai */
-    if (moveCar(track, length, cars[0], dice) >= moveCar(track, length, cars[1], dice)) {
-        bestCar = 0;
-    } else {
-        bestCar = 1;
+    //1. Patikriname ar kompiuteris renkasi atsitiktinai ar protingai pagal sunkuma
+    if (sunkumas == 1) {
+        renkasiAtsitiktinai = 1;               // lengva: visada atsitiktinai
+    }
+    if (sunkumas == 2 && rand() % 2 == 0) {
+        renkasiAtsitiktinai = 1;               // vidutine: puse kartu atsitiktinai
+    }
+    // sunki (3): renkasiAtsitiktinai lieka 0, visada renkasi protingai
+
+    // 2. Atsitiktinis pasirinkimas
+    if (renkasiAtsitiktinai == 1) {
+        return rand() % 2;                     // atsitiktinai 0 arba 1
     }
 
-    if (difficulty == 1) {
-        return randomCar;
+    // 3. Protingas pasirinkimas: kuri mašina po ėjimo bus toliau?
+    pirma = pajudintiMasina(trasa, ilgis, masinos[0], kauliukas);
+    antra = pajudintiMasina(trasa, ilgis, masinos[1], kauliukas);
+
+    if (antra > pirma) {
+        return 1;                              // antra masina bus toliau
     }
-    if (difficulty == 2 && rand() % 2 == 0) {
-        return randomCar;
-    }
-    return bestCar;
+    return 0;                                  // pirma masina bus toliau (arba vienodai)
 }
 
-/* ---------- Zaidimas ---------- */
+//valdo visa zaidima iki finiso
+void zaisti() {
+    int trasa[55];
+    int zaidejas[2] = {0, 0};       // zaidėjo masinos A ir B
+    int kompiuteris[2] = {0, 0};    // kompiuterio masinos C ir D
+    int ilgis = nustatytiTrasosIlgi();
+    int finisas = ilgis - 1;
+    int sunkumas, kauliukas, masina;
 
-/* Parodo kompiuterio masinu vietas (displayTrack rodo tik zaidejo masinas) */
-void showComputerCars(int cars[], int length) {
-    printf("COMPUTER TEAM: Car C on tile %d, Car D on tile %d (finish: tile %d)\n",
-           cars[0], cars[1], length - 1);
-}
-
-void playGame() {
-    int track[MAX_TRACK];
-    int playerCars[CARS] = {0, 0};     /* zaidejo masinos A ir B (abi pradeda nuo 0) */
-    int computerCars[CARS] = {0, 0};   /* kompiuterio masinos C ir D */
-    int length, difficulty, dice, car;
-
-    /* pasiruosimas */
-    length = MIN_TRACK + rand() % (MAX_TRACK - MIN_TRACK + 1);
-    createTrack(track, length);
+    sukurtiTrasa(trasa, ilgis);
 
     chooseDifficulty();
-    difficulty = getNumber(1, 3);
+    sunkumas = ivestiSkaiciu(1, 3);
 
-    /* pagrindinis ciklas - kartojasi, kol kas nors laimi */
-    while (1) {
+    while (1) { //ciklas baigiasi tik per return, kai kas nors pasiekia finisa
+        // --- zaidejo ejimas ---
 
-        /* ----- zaidejo ejimas ----- */
         displayTurn(1);
-        displayTrack(track, length, playerCars);
-        showComputerCars(computerCars, length);
+        displayTrack(trasa, ilgis, zaidejas);
 
-        dice = rollDice();
-        printf("\nYou rolled: %d\n", dice);
+        printf("COMPUTER: Car C on tile %d, Car D on tile %d (finish: %d)\n",
+               kompiuteris[0], kompiuteris[1], finisas);
+
+        printf("\nPress ENTER to roll the dice...");
+        getchar();
+
+        kauliukas = metiKauliuka();
+        printf("You rolled: %d\n", kauliukas);
 
         chooseCar();
-        car = getNumber(1, CARS) - 1;
+        masina = ivestiSkaiciu(1, 2) - 1;
 
-        playerCars[car] = moveCar(track, length, playerCars[car], dice);
-        printf("Car %c is now on tile %d.\n", 'A' + car, playerCars[car]);
+        zaidejas[masina] = pajudintiMasina(trasa, ilgis, zaidejas[masina], kauliukas);
 
-        if (playerCars[car] == length - 1) {
+        printf("Car %c is now on tile %d.\n", 'A' + masina, zaidejas[masina]);
+
+        if (zaidejas[masina] == finisas) {
             displayWinner(1);
             return;
         }
 
-        /* ----- kompiuterio ejimas ----- */
+        // ---- kompiuterio ejimas ----
         displayTurn(2);
 
-        dice = rollDice();
-        car = chooseComputerCar(track, length, computerCars, dice, difficulty);
-        printf("Computer rolled %d and moves car %c.\n", dice, 'C' + car);
+        kauliukas = metiKauliuka();
+        masina = kompiuterioMasina(trasa, ilgis, kompiuteris, kauliukas, sunkumas);
 
-        computerCars[car] = moveCar(track, length, computerCars[car], dice);
-        printf("Car %c is now on tile %d.\n", 'C' + car, computerCars[car]);
+        kompiuteris[masina] = pajudintiMasina(trasa, ilgis, kompiuteris[masina], kauliukas);
 
-        if (computerCars[car] == length - 1) {
+        printf("Computer rolled %d and moved car %c to tile %d.\n",
+               kauliukas, 'C' + masina, kompiuteris[masina]);
+
+        if (kompiuteris[masina] == finisas) {
             displayGameOver();
             return;
         }
     }
 }
 
-/* ---------- Pagrindine programa ---------- */
-
 int main() {
-    int choice;
+    int pasirinkimas; //saugomas meniu
 
-    srand((unsigned int)time(NULL));   /* kad kiekviena karta butu kitokia trasa */
+    srand(time(0));   //skirtas, kad kiekviena karta butu nauja trasa
 
     do {
-        printf("\n===== RACING GAME =====\n");
-        printf("1. START GAME\n");
-        printf("2. HOW TO PLAY\n");
-        printf("3. EXIT\n");
-        choice = getNumber(1, 3);
+        printf("\n1. START GAME\n2. HOW TO PLAY\n3. EXIT\n");
+        pasirinkimas = ivestiSkaiciu(1, 3);
 
-        if (choice == 1) {
-            playGame();
-        } else if (choice == 2) {
+        if (pasirinkimas == 1) {
+            zaisti();
+        } else if (pasirinkimas == 2) {
             displayHowToPlay();
         }
-    } while (choice != 3);
+    } while (pasirinkimas != 3);
 
     return 0;
 }
