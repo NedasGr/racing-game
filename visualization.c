@@ -1,6 +1,6 @@
 #include <stdio.h>
 
-int main() {
+void displayMenu() {
 
     printf("============================================\n");
     printf("                                    _____   \n");
@@ -26,7 +26,6 @@ int main() {
     printf("                                            \n");
     printf("============================================\n");
     printf("\n");
-    return 0;
 }
 void displayHowToPlay() {
     printf("============================================\n");
