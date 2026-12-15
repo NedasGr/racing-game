@@ -43,11 +43,11 @@ Both of us are responsible for combining the code and testing the final game.
 - [x] Basic racing mechanics
 - [x] Random track length
 - [x] Dice rolls
-- [ ] Two cars for each player
-- [ ] Special track tiles
-- [ ] Improved computer logic
-- [ ] Final testing and bug fixes
+- [x] Two cars for each player
+- [x] Special track tiles
+- [x] Improved computer logic
+- [x] Final testing and bug fixes
 
 ## About
 
-This is our university group project, developed as part of the Programming and IT Fundamentals course (November 2026).
+This is our university group project, developed as part of the Programming and IT Fundamentals course (November-December 2026).
