@@ -3,6 +3,18 @@
 #include <time.h>
 #include "visualization.h"
 
+//prasoma skaiciaus nuo min iki max
+int ivestiSkaiciu(int min, int max) {
+    int skaicius;
+
+    printf("Your choice (%d-%d): ", min, max);
+    while (scanf("%d", &skaicius) != 1 || skaicius < min || skaicius > max) {
+        while (getchar() != '\n');
+        printf("Wrong input, try again: ");
+    }
+    while (getchar() != '\n');   //isvalo likusi ENTER
+    return skaicius;
+}
 
 //kauliukas
 int metiKauliuka() {
