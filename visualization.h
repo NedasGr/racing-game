@@ -1,6 +1,7 @@
 #ifndef VIZUALIZACIJA_H
 #define VIZUALIZACIJA_H
 
+void displayMenu();
 void displayHowToPlay();
 void displayGameOver();
 void displayWinner(int team);
